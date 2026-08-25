@@ -443,9 +443,10 @@
 
 <script>
 // ================== KONFIGURASI ==================
-// ===== GANTI BARIS DI BAWAH DENGAN URL WEB APP APPS SCRIPT TAKU =====
-// Harus URL yang SAMA persis di ketiga app (Rider/Admin/Owner).
-const SCRIPT_URL = "GANTI_DENGAN_URL_APPS_SCRIPT_TAKU";
+// URL Web App Apps Script TAKU -- SAMA persis di ketiga app (Rider/Admin/Owner).
+// Kalau backend di-deploy ulang dg deployment BARU, URL ini berubah dan harus
+// diganti di ketiga file. Pakai "Manage deployments > Edit" utk mempertahankan URL.
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxOY8ZaQQStzWaj8sJA-FL_Fr1OSeQ9WJ4zwi3lysXZFiimyv7Q8LcvLAbdMxyq4NwY/exec";
 const APP_VERSION = "2026-08-01-insentif-v1"; // ganti tiap update, buat cek device mana yg belum update
 document.getElementById("appVersionLabel").textContent = APP_VERSION;
 // ==================================================
