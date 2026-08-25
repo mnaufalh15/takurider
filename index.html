@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TAKU Rider</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#EFE6D2">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="TAKU Rider">
+<style>
+  :root{
+    --paper:#F6F3EC;
+    --paper-2:#EFEADF;
+    --ink:#22261F;
+    --ink-soft:#5B5F52;
+    --emerald:#2E2A22;        /* aksen tombol (warm near-black) */
+    --emerald-dark:#1A1712;   /* teks aksen */
+    --brand:#EFE6D2;          /* broken white kekuningan - identitas Rider */
+    --brand-ink:#1A1712;      /* teks di atas --brand */
+    --gold:#B8860B;
+    --line:#D9D3C3;
+    --danger:#B4432E;
+    --blue-bg:#DCEFFB;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Segoe UI", Roboto, system-ui, sans-serif;
+    min-height:100vh;
+    padding:0 0 40px;
+  }
+  header{
+    background:var(--brand);
+    color:var(--brand-ink);
+    padding:22px 20px 16px;
+    border-bottom-left-radius:22px;
+    border-bottom-right-radius:22px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.12);
+  }
+  header .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  header .brand img{
+    height:44px;
+    width:auto;
+    flex-shrink:0;
+  }
+  header .eyebrow{
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    opacity:.75; margin:0 0 4px;
+  }
+  header h1{
+    margin:0; font-family:Georgia, serif; font-size:24px; font-weight:700;
+  }
+  .tabs{
+    display:flex; gap:8px; margin-top:16px;
+  }
+  .tab-btn{
+    flex:1; padding:10px; border:none; border-radius:10px;
+    background:rgba(0,0,0,0.07); color:var(--brand-ink);
+    font-size:13.5px; font-weight:600; cursor:pointer;
+  }
+  .tab-btn.active{ background:var(--brand-ink); color:var(--brand); }
+
+  main{ max-width:520px; margin:0 auto; padding:18px 16px 0; }
+  .screen{ display:none; }
+  .screen.active{ display:block; }
+
+  .card{
+    background:#fff; border-radius:16px; padding:16px 16px 6px;
+    box-shadow:0 2px 10px rgba(34,38,31,0.06); border:1px solid var(--line);
+    margin-bottom:16px;
+  }
+  label{ display:block; font-size:12.5px; color:var(--ink-soft); margin:12px 0 6px; }
+  input, select{
+    width:100%; padding:11px 12px; font-size:15.5px;
+    border:1.5px solid var(--line); border-radius:10px;
+    background:var(--paper); color:var(--ink); font-family:inherit;
+  }
+  input:focus, select:focus{ outline:none; border-color:var(--emerald); background:#fff; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  .form-section-title{
+    font-size:12px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--ink-soft); margin:18px 0 6px; font-weight:700;
+  }
+  .menu-group-title{
+    font-size:12px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--ink-soft); margin:18px 0 6px; font-weight:700;
+    display:flex; align-items:center; justify-content:space-between;
+    cursor:pointer; background:none; border:none; width:100%;
+    padding:10px 0 8px; font-family:inherit;
+  }
+  .menu-group-title .toggle-icon{
+    flex-shrink:0;
+    width:28px; height:28px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; font-weight:700; line-height:1;
+    background:var(--emerald); color:#fff;
+  }
+  .menu-group.collapsed .menu-group-title .toggle-icon{
+    background:var(--paper-2); color:var(--emerald); border:1.5px solid var(--emerald);
+  }
+  .menu-group.collapsed .menu-group-items{ display:none; }
+  .menu-item{
+    border-top:1px solid var(--line); padding:12px 0;
+  }
+  .menu-item:first-child{ border-top:none; }
+  .menu-item-name{ font-size:15px; font-weight:600; margin-bottom:2px; }
+  .menu-item-harga{ font-size:12.5px; color:var(--ink-soft); margin-bottom:8px; }
+  .menu-item .row2 input{ background:var(--blue-bg); border-color:#B9DCF2; }
+  .stepper{
+    display:flex; align-items:stretch; gap:8px;
+  }
+  .stepper input{
+    text-align:center; font-size:18px; font-weight:700;
+    background:var(--blue-bg); border-color:#B9DCF2; padding:8px 4px;
+  }
+  .step-btn{
+    flex-shrink:0; width:44px; border:none; border-radius:10px;
+    background:var(--emerald); color:#fff; font-size:22px; font-weight:700;
+    cursor:pointer; line-height:1;
+  }
+  .step-btn:active{ background:var(--emerald-dark); }
+  .step-btn.minus{ background:var(--paper-2); color:var(--danger); border:1.5px solid var(--danger); }
+  .stock-readonly{
+    padding:9px 12px; background:var(--paper-2); border:1.5px solid var(--line);
+    border-radius:10px; font-size:15px; font-weight:600; color:var(--ink-soft);
+  }
+  .menu-item-calc{
+    display:flex; justify-content:space-between; font-size:12.5px;
+    color:var(--ink-soft); margin-top:8px;
+  }
+  .menu-item-calc .val{ font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink); }
+
+  .receipt{
+    margin-top:18px; background:var(--paper-2); border-radius:16px 16px 4px 4px;
+    padding:16px 18px 14px; border:1px dashed var(--line);
+  }
+  .receipt h2{
+    font-family:Georgia, serif; font-size:13px; letter-spacing:.1em;
+    text-transform:uppercase; margin:0 0 10px; color:var(--ink-soft);
+  }
+  .receipt-line{ display:flex; justify-content:space-between; font-size:14px; padding:5px 0; }
+  .receipt-line.total{
+    border-top:1px dashed var(--line); margin-top:6px; padding-top:10px;
+    font-size:18px; font-weight:700; color:var(--emerald-dark);
+  }
+  .receipt-line .val{ font-variant-numeric:tabular-nums; font-family:Consolas, monospace; }
+
+  .komisi-card{
+    margin-top:16px; background:#fff; border-radius:16px; padding:16px 18px 14px;
+    border:1px solid var(--line);
+  }
+  .komisi-card h2{
+    font-family:Georgia, serif; font-size:14px; letter-spacing:.06em;
+    margin:0 0 12px; color:var(--emerald-dark);
+  }
+  .komisi-group{ font-size:12px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--ink-soft); font-weight:700; margin:12px 0 4px; }
+  .komisi-group:first-of-type{ margin-top:0; }
+  .komisi-row{
+    display:flex; justify-content:space-between; font-size:13.5px;
+    padding:4px 0; color:var(--ink);
+  }
+  .komisi-row .rp{ font-variant-numeric:tabular-nums; font-family:Consolas, monospace; color:var(--ink-soft); }
+  .komisi-estimate{
+    margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .komisi-estimate .label{ font-size:13px; color:var(--ink-soft); }
+  .komisi-estimate .val{
+    font-size:19px; font-weight:700; color:var(--gold);
+    font-variant-numeric:tabular-nums;
+  }
+
+  .setoran-card{
+    margin-top:16px; background:#fff; border-radius:16px; padding:16px 18px 6px;
+    border:1px solid var(--line);
+  }
+  .setoran-card h2{
+    font-family:Georgia, serif; font-size:14px; letter-spacing:.06em;
+    margin:0 0 4px; color:var(--emerald-dark);
+  }
+  .setoran-row{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:13.5px; padding:6px 0; color:var(--ink-soft);
+  }
+  .setoran-row.static{ border-bottom:1px dashed var(--line); }
+  .setoran-row input{
+    width:150px; text-align:right; background:var(--blue-bg); border-color:#B9DCF2;
+    padding:9px 10px; font-size:15px;
+  }
+  .setoran-row .rp{ font-variant-numeric:tabular-nums; font-family:Consolas, monospace; color:var(--ink); }
+  .setoran-result{
+    margin-top:6px; padding:12px 0 10px; border-top:1px dashed var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .setoran-result .label{ font-size:14px; font-weight:600; color:var(--emerald-dark); }
+  .setoran-result .val{
+    font-size:20px; font-weight:700; color:var(--emerald-dark);
+    font-variant-numeric:tabular-nums;
+  }
+  .setoran-result .val.negative{ color:var(--danger); }
+
+  button.primary{
+    width:100%; margin:18px 0 8px; padding:15px; background:var(--emerald);
+    color:#fff; border:none; border-radius:12px; font-size:16px; font-weight:600; cursor:pointer;
+  }
+  button.primary:disabled{ opacity:.6; }
+  button.secondary{
+    width:100%; padding:12px; background:transparent; color:var(--emerald-dark);
+    border:1.5px solid var(--emerald); border-radius:12px; font-size:14px; font-weight:600; cursor:pointer;
+    margin-bottom:14px;
+  }
+  .status{ text-align:center; font-size:13px; min-height:18px; margin-bottom:8px; color:var(--ink-soft); }
+  .status.ok{ color:var(--emerald-dark); font-weight:600; }
+  .status.err{ color:var(--danger); font-weight:600; }
+  .sync-status{ font-size:12px; color:var(--ink-soft); transition:color .2s; }
+  .sync-status.ok{ color:var(--emerald-dark); font-weight:600; }
+  .sync-status.err{ color:var(--danger); font-weight:600; }
+  .locked-note{
+    text-align:center; font-size:12.5px; color:var(--emerald-dark);
+    background:var(--paper-2); border-radius:10px; padding:10px 14px; margin:0 0 12px;
+  }
+  .queue-note{ text-align:center; font-size:12px; color:var(--ink-soft); margin-bottom:16px; }
+  .queue-note b{ color:var(--gold); }
+
+  .menu-manage-item{
+    display:flex; align-items:center; gap:10px; border-top:1px solid var(--line);
+    padding:12px 0;
+  }
+  .menu-manage-item:first-child{ border-top:none; }
+  .menu-manage-info{ flex:1; }
+  .menu-manage-name{ font-size:14.5px; font-weight:600; }
+  .menu-manage-sub{ font-size:12px; color:var(--ink-soft); }
+  .icon-btn{
+    border:none; background:var(--paper-2); border-radius:8px; padding:8px 10px;
+    font-size:13px; cursor:pointer; color:var(--ink);
+  }
+  .icon-btn.del{ color:var(--danger); }
+
+  .report-header{
+    text-align:center; margin-bottom:18px;
+  }
+  .report-header .check{
+    width:56px; height:56px; border-radius:50%; background:var(--emerald);
+    color:#fff; font-size:28px; display:flex; align-items:center; justify-content:center;
+    margin:0 auto 12px;
+  }
+  .report-header h1{
+    font-family:Georgia, serif; font-size:20px; margin:0 0 4px; color:var(--emerald-dark);
+  }
+  .report-header .sub{ font-size:13px; color:var(--ink-soft); }
+
+  .report-card{
+    background:#fff; border-radius:16px; padding:16px 18px; margin-bottom:14px;
+    border:1px solid var(--line);
+  }
+  .report-card h2{
+    font-family:Georgia, serif; font-size:14px; letter-spacing:.06em;
+    margin:0 0 10px; color:var(--emerald-dark);
+  }
+  .report-item{
+    display:flex; justify-content:space-between; align-items:baseline;
+    border-top:1px solid var(--line); padding:9px 0; font-size:13.5px;
+  }
+  .report-item:first-child{ border-top:none; }
+  .report-item .name{ font-weight:600; }
+  .report-item .qty{ color:var(--ink-soft); font-size:12.5px; }
+  .report-item .rp{
+    font-variant-numeric:tabular-nums; font-family:Consolas, monospace;
+    font-weight:600; white-space:nowrap; margin-left:10px;
+  }
+  .report-row{
+    display:flex; justify-content:space-between; padding:6px 0; font-size:13.5px;
+  }
+  .report-row .rp{ font-variant-numeric:tabular-nums; font-family:Consolas, monospace; }
+  .report-row.total{
+    border-top:1px dashed var(--line); margin-top:6px; padding-top:10px;
+    font-size:16px; font-weight:700; color:var(--emerald-dark);
+  }
+  .report-row.grand{
+    color:var(--gold); font-size:18px; font-weight:700;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="logo-header.png" alt="Logo">
+    <div>
+      <p class="eyebrow">TAKU &middot; Buku Kas Digital</p>
+      <h1>Catatan Penjualan</h1>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-screen="entryScreen">Input Data</button>
+    <button class="tab-btn" data-screen="menuScreen">Kelola Menu</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== SCREEN: INPUT DATA ===================== -->
+  <section class="screen active" id="entryScreen">
+    <div class="card">
+      <label for="riderInput">Nama Rider</label>
+      <select id="riderInput">
+        <option value="">— Pilih Rider —</option>
+      </select>
+
+      <label>Tanggal</label>
+      <div id="tanggalDisplay" style="padding:11px 12px; background:var(--paper-2); border:1.5px solid var(--line); border-radius:10px; font-size:15.5px; color:var(--ink-soft);"></div>
+      <input type="hidden" id="tanggalInput">
+    </div>
+
+    <p class="sync-status" id="syncStatus" style="text-align:center; margin:0 0 12px;">
+      Tap +/− tersimpan di HP dulu — tekan "Tutup Hari Ini" utk kirim ke Sheet
+    </p>
+
+    <div class="card" id="menuListCard">
+      <!-- diisi otomatis lewat JS dari daftar menu -->
+    </div>
+
+    <div class="receipt">
+      <h2>Ringkasan</h2>
+      <div class="receipt-line">
+        <span>Total Minuman</span>
+        <span class="val"><span id="totalCupMinuman">0</span> cup · <span id="totalRpMinuman">Rp0</span></span>
+      </div>
+      <div class="receipt-line">
+        <span>Total Cookies</span>
+        <span class="val"><span id="totalPcsCookies">0</span> pcs · <span id="totalRpCookies">Rp0</span></span>
+      </div>
+      <div class="receipt-line total"><span>Grand Total</span><span class="val" id="totalRp">Rp0</span></div>
+    </div>
+
+    <div class="komisi-card" id="komisiCard">
+      <!-- diisi otomatis lewat JS dari sheet Aturan -->
+    </div>
+
+    <div class="setoran-card">
+      <h2>Setoran</h2>
+      <div class="setoran-row">
+        <span>Modal (Kembalian)</span>
+        <input type="text" id="modalInput" inputmode="numeric" placeholder="Rp0">
+      </div>
+      <div class="setoran-row">
+        <span>QRIS</span>
+        <input type="text" id="qrisInput" inputmode="numeric" placeholder="Rp0">
+      </div>
+      <div class="setoran-result">
+        <span class="label">Setoran Cash</span>
+        <span class="val" id="setoranCashVal">Rp0</span>
+      </div>
+      <p id="ambilKomisiNote" style="font-size:11.5px; color:var(--ink-soft); text-align:center; margin:8px 0 0;"></p>
+    </div>
+
+    <p class="locked-note" id="lockedNote" style="display:none;">
+      ✓ Hari ini sudah ditutup. Data Terjual tidak bisa diubah lagi
+      lewat tap/ketik langsung, kecuali tekan "Edit Data" dulu.
+    </p>
+    <button class="primary" id="submitBtn">Tutup Hari Ini</button>
+    <button class="secondary" id="editDataBtn" style="display:none;">Edit Data Hari Ini</button>
+    <p class="status" id="statusMsg"></p>
+  </section>
+
+  <!-- ===================== SCREEN: KELOLA MENU ===================== -->
+  <section class="screen" id="menuScreen">
+    <div class="card" id="menuManageCard">
+      <!-- diisi otomatis lewat JS -->
+    </div>
+
+    <div class="card">
+      <p class="form-section-title" style="margin-top:0">Tambah Menu Baru</p>
+      <label for="newMenuName">Nama Menu</label>
+      <input type="text" id="newMenuName" placeholder="Contoh: Coco Vanilla">
+      <div class="row2">
+        <div>
+          <label for="newMenuSub">Sub Kategori</label>
+          <select id="newMenuSub">
+            <option value="Cup">Minuman - Cup</option>
+            <option value="500 ml">Minuman - 500 ml (botol)</option>
+            <option value="1 Liter">Minuman - 1 Liter (botol)</option>
+            <option value="Cookies">Cookies (pcs)</option>
+          </select>
+        </div>
+        <div>
+          <label for="newMenuHarga">Harga (Rp)</label>
+          <input type="text" id="newMenuHarga" inputmode="numeric" placeholder="Rp0">
+        </div>
+      </div>
+      <button class="primary" id="addMenuBtn" style="margin-bottom:16px;">Tambah Menu</button>
+    </div>
+    <p class="status" id="menuStatusMsg"></p>
+    <p style="text-align:center; font-size:11px; color:var(--ink-soft); margin-top:20px;">
+      Versi aplikasi: <span id="appVersionLabel"></span>
+    </p>
+  </section>
+
+  <!-- ===================== SCREEN: REPORT ===================== -->
+  <section class="screen" id="reportScreen">
+    <div class="report-header">
+      <div class="check">✓</div>
+      <h1>Data Tersimpan</h1>
+      <p class="sub" id="reportSubtitle"></p>
+    </div>
+
+    <div class="report-card">
+      <h2>Menu Terjual</h2>
+      <div id="reportMenuList"></div>
+    </div>
+
+    <div class="report-card">
+      <h2>Total Penjualan</h2>
+      <div class="report-row"><span>Jumlah Cup Minuman</span><span class="rp" id="reportJumlahCup">0</span></div>
+      <div class="report-row"><span>Jumlah Cookies</span><span class="rp" id="reportJumlahCookies">0</span></div>
+      <div class="report-row"><span>Total Minuman</span><span class="rp" id="reportRpMinuman">Rp0</span></div>
+      <div class="report-row"><span>Total Cookies</span><span class="rp" id="reportRpCookies">Rp0</span></div>
+      <div class="report-row total"><span>Grand Total</span><span class="rp" id="reportGrandTotal">Rp0</span></div>
+    </div>
+
+    <div class="report-card">
+      <h2>Setoran</h2>
+      <div class="report-row"><span>Modal (Kembalian)</span><span class="rp" id="reportModal">Rp0</span></div>
+      <div class="report-row"><span>QRIS</span><span class="rp" id="reportQris">Rp0</span></div>
+      <div class="report-row"><span>Total Komisi + Insentif</span><span class="rp" id="reportKomisiOps">Rp0</span></div>
+      <div class="report-row total grand"><span>Setoran Cash</span><span class="rp" id="reportSetoran">Rp0</span></div>
+      <p id="reportAmbilKomisiNote" style="font-size:11.5px; color:var(--ink-soft); text-align:center; margin:8px 0 0;"></p>
+    </div>
+
+    <button class="primary" id="backToEntryBtn">Input Data Baru</button>
+  </section>
+
+</main>
+
+<script>
+// ================== KONFIGURASI ==================
+// ===== GANTI BARIS DI BAWAH DENGAN URL WEB APP APPS SCRIPT TAKU =====
+// Harus URL yang SAMA persis di ketiga app (Rider/Admin/Owner).
+const SCRIPT_URL = "GANTI_DENGAN_URL_APPS_SCRIPT_TAKU";
+const APP_VERSION = "2026-08-01-insentif-v1"; // ganti tiap update, buat cek device mana yg belum update
+document.getElementById("appVersionLabel").textContent = APP_VERSION;
+// ==================================================
+
+const $ = (id) => document.getElementById(id);
+let menuData = [];
+let aturanData = {};
+let operasionalValue = 10000; // fallback/default global kalau rider belum ada settingnya sendiri
+let riderOperasionalMap = {}; // {"Rider 1": 10000, "Rider 2": 15000, ...}
+function currentOperasional(){
+  const rider = $("riderInput").value.trim();
+  const val = riderOperasionalMap[rider];
+  return (val || val === 0) ? val : operasionalValue;
+}
+let riderAmbilKomisiMap = {}; // {"Rider 1":"Harian", "Rider 2":"Bulanan", ...}
+function currentAmbilKomisi(){
+  const rider = $("riderInput").value.trim();
+  return riderAmbilKomisiMap[rider] === "Bulanan" ? "Bulanan" : "Harian";
+}
+let grandTotalRp = 0;
+let rpMinumanTotal = 0;
+let rpCookiesTotal = 0;
+let komisiTotalRp = 0;
+let sessionClosed = false;
+
+function applyLockState(closed){
+  sessionClosed = closed;
+  document.querySelectorAll("#menuListCard .terjual, #menuListCard .step-btn").forEach(el => {
+    el.disabled = closed;
+  });
+  $("modalInput").disabled = closed;
+  $("qrisInput").disabled = closed;
+  $("submitBtn").style.display = closed ? "none" : "block";
+  $("editDataBtn").style.display = closed ? "block" : "none";
+  $("lockedNote").style.display = closed ? "block" : "none";
+}
+$("editDataBtn").addEventListener("click", () => {
+  applyLockState(false);
+  saveDraft($("riderInput").value.trim(), $("tanggalInput").value);
+  setSyncStatus("Mode edit aktif — ubah lalu tekan \"Tutup Hari Ini\" lagi", "");
+});
+
+// ---------- Tab switching ----------
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.screen === id));
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    showScreen(btn.dataset.screen);
+    if(btn.dataset.screen === "menuScreen") renderMenuManage();
+  });
+});
+
+// ---------- Init nama rider & tanggal (otomatis hari ini, tidak bisa diubah) ----------
+function localDateStr(d){
+  // toISOString() pakai UTC -> di jam 00:00-06:59 WIB bisa kebaca
+  // tanggal KEMARIN (karena WIB = UTC+7). Ini versi yang ikut zona
+  // waktu HP (harus WIB), pakai locale en-CA supaya formatnya YYYY-MM-DD.
+  return d.toLocaleDateString("en-CA");
+}
+function setTanggalHariIni(){
+  const today = new Date();
+  $("tanggalInput").value = localDateStr(today);
+  $("tanggalDisplay").textContent = today.toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+}
+setTanggalHariIni();
+$("riderInput").addEventListener("change", () => {
+  localStorage.setItem("nama_rider", $("riderInput").value);
+  setTanggalHariIni(); // jaga-jaga kalau app dibiarkan terbuka lewat tengah malam
+  renderEntryForm();
+  loadSession();
+});
+$("modalInput").addEventListener("input", () => {
+  updateSetoranCash();
+  if(!sessionClosed) saveDraft($("riderInput").value.trim(), $("tanggalInput").value);
+});
+$("qrisInput").addEventListener("input", () => {
+  updateSetoranCash();
+  if(!sessionClosed) saveDraft($("riderInput").value.trim(), $("tanggalInput").value);
+});
+attachRupiahInput($("modalInput"));
+attachRupiahInput($("qrisInput"));
+attachRupiahInput($("newMenuHarga"));
+
+function formatRupiah(n){ return "Rp" + Math.round(n || 0).toLocaleString("id-ID"); }
+
+function debounce(fn, delay){
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); };
+}
+
+// Kirim perubahan 1 item ke server (real-time). Kalau gagal (offline
+// atau server menolak), masuk antrean dan tampilkan status supaya
+// KELIHATAN kalau gagal (tidak lagi diam-diam gagal).
+function setSyncStatus(text, cls){
+  const el = $("syncStatus");
+  if(!el) return;
+  el.textContent = text;
+  el.className = "sync-status" + (cls ? " " + cls : "");
+}
+function generateRequestId(){
+  return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+
+// ---------- Draft lokal (tap +/- & ketik langsung TIDAK kirim ke server,
+// cuma simpan di HP dulu, sampai "Tutup Hari Ini" ditekan) ----------
+function draftKey(rider, tanggal){ return "draft_" + rider + "_" + tanggal; }
+function saveDraft(rider, tanggal){
+  if(!rider || !tanggal) return;
+  const items = {};
+  document.querySelectorAll("#menuListCard .menu-item").forEach(item => {
+    items[item.dataset.menu] = parseFloat(item.querySelector(".terjual").value) || 0;
+  });
+  const draft = {
+    items, modal: parseRupiahInput($("modalInput")), qris: parseRupiahInput($("qrisInput")),
+    savedAt: Date.now()
+  };
+  localStorage.setItem(draftKey(rider, tanggal), JSON.stringify(draft));
+  setSyncStatus("Tersimpan di HP (belum dikirim ke Sheet)", "");
+}
+function loadDraft(rider, tanggal){
+  try{ return JSON.parse(localStorage.getItem(draftKey(rider, tanggal))); }
+  catch(e){ return null; }
+}
+function clearDraft(rider, tanggal){
+  localStorage.removeItem(draftKey(rider, tanggal));
+}
+
+// Muat ulang tally Stock Awal/Terjual/Modal/QRIS yang sudah tersimpan
+// utk kombinasi rider+tanggal saat ini (mis. rider tadi sudah tap
+// beberapa kali, lalu app ditutup & dibuka lagi).
+async function loadSession(){
+  const rider = $("riderInput").value.trim();
+  const tanggal = $("tanggalInput").value;
+  if(!rider || !tanggal) return;
+  let serverItems = {}, serverModal = 0, serverQris = 0, serverClosed = false;
+  try{
+    const res = await fetch(`${SCRIPT_URL}?action=getSession&rider=${encodeURIComponent(rider)}&tanggal=${encodeURIComponent(tanggal)}`);
+    const data = await res.json();
+    if(data.status === "ok"){
+      serverItems = data.items || {};
+      serverModal = data.modal || 0;
+      serverQris = data.qris || 0;
+      serverClosed = !!data.closed;
+    }
+  }catch(e){
+    // offline -> tetap lanjut, pakai draft lokal kalau ada (di bawah)
+  }
+
+  const draft = loadDraft(rider, tanggal);
+
+  document.querySelectorAll("#menuListCard .menu-item").forEach(item => {
+    const menu = item.dataset.menu;
+    const info = serverItems[menu];
+    const stockAwal = info && info.stockAwal ? info.stockAwal : 0; // Stock Awal SELALU dari server (diisi Admin)
+    let terjual;
+    if(draft && draft.items && (menu in draft.items)) terjual = draft.items[menu];
+    else terjual = info && info.terjual ? info.terjual : 0;
+    item.querySelector(".stockAwal").value = stockAwal;
+    item.querySelector(".stockAwal-val").textContent = stockAwal;
+    item.querySelector(".terjual").value = terjual || "";
+    item.querySelector(".terjual").dispatchEvent(new Event("input"));
+  });
+
+  const modal = draft ? (draft.modal || 0) : serverModal;
+  const qris = draft ? (draft.qris || 0) : serverQris;
+  $("modalInput").value = modal ? "Rp" + Number(modal).toLocaleString("id-ID") : "";
+  $("qrisInput").value = qris ? "Rp" + Number(qris).toLocaleString("id-ID") : "";
+  updateSetoranCash();
+  // Ada draft lokal = sedang dalam proses input/edit yang belum dikirim -> jangan dikunci.
+  // Tidak ada draft = ikuti status server (sudah ditutup atau belum).
+  applyLockState(draft ? false : serverClosed);
+  if(draft) setSyncStatus("Tersimpan di HP (belum dikirim ke Sheet)", "");
+}
+
+// Format input angka jadi "Rp##.###" (titik ribuan, tanpa koma) saat diketik.
+function attachRupiahInput(input){
+  input.addEventListener("input", () => {
+    const raw = input.value.replace(/[^\d]/g, "");
+    input.value = raw ? "Rp" + Number(raw).toLocaleString("id-ID") : "";
+  });
+}
+// Ambil nilai numerik murni dari input yang sudah diformat "Rp##.###".
+function parseRupiahInput(input){
+  return parseInt(input.value.replace(/[^\d]/g, ""), 10) || 0;
+}
+
+// ---------- Load menu, rider, & aturan dari server ----------
+async function loadMenu(){
+  try{
+    const res = await fetch(SCRIPT_URL);
+    const data = await res.json();
+    menuData = data.menu || [];
+    aturanData = data.aturan || {};
+    operasionalValue = data.operasional || 0;
+    riderAmbilKomisiMap = data.riderAmbilKomisi || {};
+    riderOperasionalMap = data.riderOperasional || {};
+
+    const savedRider = localStorage.getItem("nama_rider") || "";
+    const select = $("riderInput");
+    select.innerHTML = '<option value="">— Pilih Rider —</option>' +
+      (data.riders || []).map(r => `<option value="${r}">${r}</option>`).join("");
+    if(savedRider) select.value = savedRider;
+
+    localStorage.setItem("menu_cache", JSON.stringify(menuData));
+    localStorage.setItem("aturan_cache", JSON.stringify(aturanData));
+    localStorage.setItem("operasional_cache", JSON.stringify(operasionalValue));
+    localStorage.setItem("riderAmbilKomisi_cache", JSON.stringify(riderAmbilKomisiMap));
+    localStorage.setItem("riderOperasional_cache", JSON.stringify(riderOperasionalMap));
+  }catch(e){
+    // fallback: pakai cache lokal kalau offline
+    const cachedMenu = localStorage.getItem("menu_cache");
+    const cachedAturan = localStorage.getItem("aturan_cache");
+    const cachedOperasional = localStorage.getItem("operasional_cache");
+    const cachedRiderAmbilKomisi = localStorage.getItem("riderAmbilKomisi_cache");
+    const cachedRiderOperasional = localStorage.getItem("riderOperasional_cache");
+    if(cachedMenu) menuData = JSON.parse(cachedMenu);
+    if(cachedAturan) aturanData = JSON.parse(cachedAturan);
+    if(cachedOperasional){
+      operasionalValue = JSON.parse(cachedOperasional);
+    }
+    if(cachedRiderOperasional) riderOperasionalMap = JSON.parse(cachedRiderOperasional);
+    if(cachedRiderAmbilKomisi) riderAmbilKomisiMap = JSON.parse(cachedRiderAmbilKomisi);
+  }
+  renderEntryForm();
+  renderKomisiCard();
+  loadSession();
+}
+
+const SUBKATEGORI_ORDER = ["Cup", "500 ml", "1 Liter", "Cookies"];
+const SUBKATEGORI_LABEL = {
+  "Cup": "Minuman - Cup",
+  "500 ml": "Minuman - 500 ml (botol)",
+  "1 Liter": "Minuman - 1 Liter (botol)",
+  "Cookies": "Cookies (pcs)"
+};
+
+function renderEntryForm(){
+  const card = $("menuListCard");
+  // Tangkap rider & tanggal SEKALI di sini, dipakai terus utk semua sync
+  // item di render ini -- supaya kalau owner pindah rider sebelum sync
+  // sempat jalan (debounce), datanya tetap tercatat ke rider yang BENAR
+  // (bukan rider yang baru dipilih setelahnya).
+  const sessionRider = $("riderInput").value.trim();
+  const sessionTanggal = $("tanggalInput").value;
+
+  let html = "";
+  SUBKATEGORI_ORDER.forEach(sub => {
+    const items = sub === "Cookies"
+      ? menuData.filter(m => m.kategori === "Cookies")
+      : menuData.filter(m => m.kategori === "Minuman" && m.subKategori === sub);
+    if(!items.length) return;
+    const stored = localStorage.getItem("group_collapsed:" + sub);
+    const collapsed = stored === null ? true : stored === "1"; // default: collapsed
+    html += `
+      <div class="menu-group${collapsed ? ' collapsed' : ''}" data-group="${sub}">
+        <button type="button" class="menu-group-title">
+          <span>${SUBKATEGORI_LABEL[sub]}</span>
+          <span class="toggle-icon">${collapsed ? '+' : '−'}</span>
+        </button>
+        <div class="menu-group-items">`;
+    items.forEach((m) => {
+      const satuan = m.satuan || (m.kategori === "Cookies" ? "pcs" : "cup");
+      html += `
+        <div class="menu-item" data-menu="${m.menu}" data-kategori="${m.kategori}"
+             data-sub="${m.subKategori || ''}" data-satuan="${satuan}"
+             data-konversi="${m.konversi || 1}" data-harga="${m.harga}">
+          <div class="menu-item-name">${m.menu}</div>
+          <div class="menu-item-harga">${formatRupiah(m.harga)} / ${satuan}</div>
+          <div class="row2">
+            <div>
+              <label style="margin:0 0 4px;">Stock Awal (${satuan})</label>
+              <div class="stock-readonly">
+                <span class="stockAwal-val">0</span>
+              </div>
+              <input type="hidden" class="stockAwal" value="0">
+            </div>
+            <div>
+              <label style="margin:0 0 4px;">Terjual (${satuan})</label>
+              <div class="stepper">
+                <button type="button" class="step-btn minus">−</button>
+                <input type="number" class="terjual" inputmode="numeric" placeholder="0" min="0">
+                <button type="button" class="step-btn plus">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="menu-item-calc">
+            <span>Sisa: <span class="val sisaVal">0</span> ${satuan}</span>
+            <span>Total: <span class="val totalVal">Rp0</span></span>
+          </div>
+        </div>`;
+    });
+    html += `</div></div>`;
+  });
+  card.innerHTML = html || "<p>Belum ada menu. Tambahkan lewat tab \"Kelola Menu\".</p>";
+
+  card.querySelectorAll(".menu-group-title").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const group = btn.closest(".menu-group");
+      const sub = group.dataset.group;
+      const nowCollapsed = group.classList.toggle("collapsed");
+      btn.querySelector(".toggle-icon").textContent = nowCollapsed ? "+" : "−";
+      localStorage.setItem("group_collapsed:" + sub, nowCollapsed ? "1" : "0");
+    });
+  });
+
+  card.querySelectorAll(".menu-item").forEach(item => {
+    const stockInput = item.querySelector(".stockAwal");
+    const terjualInput = item.querySelector(".terjual");
+    const sisaVal = item.querySelector(".sisaVal");
+    const totalVal = item.querySelector(".totalVal");
+    const harga = parseFloat(item.dataset.harga) || 0;
+    function recalcDisplay(){
+      const s = parseFloat(stockInput.value) || 0;
+      const t = parseFloat(terjualInput.value) || 0;
+      sisaVal.textContent = s - t;
+      totalVal.textContent = formatRupiah(t * harga);
+      updateGrandTotal();
+      if(!sessionClosed) saveDraft(sessionRider, sessionTanggal);
+    }
+
+    terjualInput.addEventListener("input", recalcDisplay);
+
+    item.querySelector(".step-btn.plus").addEventListener("click", () => {
+      terjualInput.value = (parseFloat(terjualInput.value) || 0) + 1;
+      recalcDisplay();
+    });
+    item.querySelector(".step-btn.minus").addEventListener("click", () => {
+      const cur = parseFloat(terjualInput.value) || 0;
+      terjualInput.value = Math.max(0, cur - 1);
+      recalcDisplay();
+    });
+  });
+  updateGrandTotal();
+}
+
+function updateGrandTotal(){
+  let cupMinuman = 0, pcsCookies = 0;
+  let rpMinuman = 0, rpCookies = 0;
+  document.querySelectorAll("#menuListCard .menu-item").forEach(item => {
+    const t = parseFloat(item.querySelector(".terjual").value) || 0;
+    const harga = parseFloat(item.dataset.harga) || 0;
+    const konversi = parseFloat(item.dataset.konversi) || 1;
+    const rp = t * harga;
+    if(item.dataset.kategori === "Minuman"){
+      cupMinuman += t * konversi;
+      rpMinuman += rp;
+    } else {
+      pcsCookies += t;
+      rpCookies += rp;
+    }
+  });
+  $("totalCupMinuman").textContent = cupMinuman;
+  $("totalRpMinuman").textContent = formatRupiah(rpMinuman);
+  $("totalPcsCookies").textContent = pcsCookies;
+  $("totalRpCookies").textContent = formatRupiah(rpCookies);
+  rpMinumanTotal = rpMinuman;
+  rpCookiesTotal = rpCookies;
+  grandTotalRp = rpMinuman + rpCookies;
+  $("totalRp").textContent = formatRupiah(grandTotalRp);
+  renderKomisiCard(cupMinuman, pcsCookies);
+}
+
+function hitungKomisi(cup, aturan){
+  if(!aturan) return { tier1: 0, tier2: 0, total: 0 };
+  const batas = aturan.batas || 0;
+  const tarif1 = aturan.tarif1 || 0;
+  const tarif2 = aturan.tarif2 || 0;
+  const cupTier1 = Math.min(cup, batas);
+  const cupTier2 = Math.max(cup - batas, 0);
+  const tier1 = cupTier1 * tarif1;
+  const tier2 = cupTier2 * tarif2;
+  return { tier1, tier2, total: tier1 + tier2 };
+}
+
+function renderKomisiCard(cupMinuman, cupCookies){
+  const card = $("komisiCard");
+  const minAturan = aturanData["Minuman"];
+  const cookAturan = aturanData["Cookies"];
+  if(!minAturan && !cookAturan){
+    card.innerHTML = "";
+    return;
+  }
+  cupMinuman = cupMinuman || 0;
+  cupCookies = cupCookies || 0;
+  const komisiMin = hitungKomisi(cupMinuman, minAturan);
+  const komisiCook = hitungKomisi(cupCookies, cookAturan);
+  const totalKomisi = komisiMin.total + komisiCook.total;
+  komisiTotalRp = totalKomisi;
+
+  let html = `<h2>Komisi &amp; Operasional</h2>`;
+  if(minAturan){
+    html += `
+      <p class="komisi-group">Minuman</p>
+      <div class="komisi-row"><span>1-${minAturan.batas} cup</span><span class="rp">${formatRupiah(minAturan.tarif1)}/cup</span></div>
+      <div class="komisi-row"><span>${minAturan.batas+1}-200 cup</span><span class="rp">${formatRupiah(minAturan.tarif2)}/cup</span></div>`;
+  }
+  if(cookAturan){
+    html += `
+      <p class="komisi-group">Cookies</p>
+      <div class="komisi-row"><span>1-${cookAturan.batas} pcs</span><span class="rp">${formatRupiah(cookAturan.tarif1)}/pcs</span></div>
+      <div class="komisi-row"><span>${cookAturan.batas+1}-200 pcs</span><span class="rp">${formatRupiah(cookAturan.tarif2)}/pcs</span></div>`;
+  }
+  html += `
+    <div class="komisi-estimate">
+      <span class="label">Estimasi komisi hari ini</span>
+      <span class="val">${formatRupiah(totalKomisi)}</span>
+    </div>
+    <div class="komisi-row" style="padding-top:2px;">
+      <span>Insentif Harian (Operasional)</span>
+      <span class="rp">${formatRupiah(currentOperasional())}</span>
+    </div>
+    <div class="komisi-estimate">
+      <span class="label">Total Komisi + Insentif</span>
+      <span class="val">${formatRupiah(totalKomisi + currentOperasional())}</span>
+    </div>`;
+  card.innerHTML = html;
+  updateSetoranCash();
+}
+
+function updateSetoranCash(){
+  const modal = parseRupiahInput($("modalInput"));
+  const qris = parseRupiahInput($("qrisInput"));
+  const ambilKomisi = currentAmbilKomisi();
+  const komisiDikurangi = ambilKomisi === "Harian" ? komisiTotalRp : 0;
+  const setoran = grandTotalRp + modal - qris - currentOperasional() - komisiDikurangi;
+  const el = $("setoranCashVal");
+  el.textContent = formatRupiah(setoran);
+  el.classList.toggle("negative", setoran < 0);
+  const note = $("ambilKomisiNote");
+  if(note){
+    note.textContent = ambilKomisi === "Harian"
+      ? "Komisi diambil harian — sudah dikurangi dari Setoran Cash di atas."
+      : "Komisi diambil bulanan — TIDAK dikurangi hari ini, akan diakumulasi & dibayar terpisah.";
+  }
+}
+
+async function sendToServer(payload){
+  const res = await fetch(SCRIPT_URL, {
+    method: "POST",
+    body: JSON.stringify(payload),
+    headers: { "Content-Type": "text/plain;charset=utf-8" }
+  });
+  if(!res.ok) throw new Error("Gagal mengirim (HTTP " + res.status + ")");
+  const data = await res.json().catch(() => { throw new Error("Respon server tidak valid"); });
+  if(data.status !== "ok") throw new Error(data.message || "Server menolak permintaan");
+  return data;
+}
+
+// ---------- Tutup Hari Ini (kirim SEMUA data sekali jalan) ----------
+$("submitBtn").addEventListener("click", async () => {
+  const rider = $("riderInput").value.trim();
+  if(!rider){
+    $("statusMsg").textContent = "Nama rider wajib diisi";
+    $("statusMsg").className = "status err";
+    return;
+  }
+  const tanggal = $("tanggalInput").value;
+  const items = [];
+  document.querySelectorAll("#menuListCard .menu-item").forEach(item => {
+    const s = parseFloat(item.querySelector(".stockAwal").value) || 0;
+    const t = parseFloat(item.querySelector(".terjual").value) || 0;
+    if(s === 0 && t === 0) return;
+    items.push({
+      menu: item.dataset.menu, kategori: item.dataset.kategori,
+      subKategori: item.dataset.sub, satuan: item.dataset.satuan,
+      konversi: parseFloat(item.dataset.konversi) || 1,
+      harga: parseFloat(item.dataset.harga) || 0,
+      stockAwal: s, terjual: t
+    });
+  });
+
+  localStorage.setItem("nama_rider", rider);
+  const modal = parseRupiahInput($("modalInput"));
+  const qris = parseRupiahInput($("qrisInput"));
+  const payload = {
+    action: "submitDay", requestId: generateRequestId(), rider, tanggal, items,
+    modal, qris
+  };
+
+  $("submitBtn").disabled = true;
+  $("statusMsg").textContent = "Mengirim ke Sheet...";
+  $("statusMsg").className = "status";
+
+  try{
+    const result = await sendToServer(payload);
+    $("statusMsg").textContent = "Tersimpan ke Sheet ✓";
+    $("statusMsg").className = "status ok";
+    clearDraft(rider, tanggal); // sudah terkirim, draft lokal tidak diperlukan lagi
+    $("modalInput").value = "";
+    $("qrisInput").value = "";
+    applyLockState(true);
+    // Pakai angka OTORITATIF dari server (bukan hitungan client) utk laporan,
+    // supaya selalu konsisten dengan yang benar-benar tersimpan di Sheet.
+    const reportSnapshot = {
+      rider, tanggal,
+      items: items.map(it => ({ menu: it.menu, satuan: it.satuan, harga: it.harga, stockAwal: it.stockAwal, terjual: it.terjual })),
+      rpMinuman: rpMinumanTotal, rpCookies: rpCookiesTotal, grandTotal: result.totalPenjualan,
+      modal, qris,
+      komisiPlusOps: result.totalKomisi + result.operasional,
+      setoranCash: result.setoranCash,
+      jumlahCup: result.cupMinuman, jumlahCookies: result.pcsCookies,
+      ambilKomisi: result.ambilKomisi
+    };
+    renderReport(reportSnapshot);
+  }catch(err){
+    // PENTING: JANGAN tampilkan halaman Report atau klaim berhasil kalau
+    // gagal -- draft lokal TETAP DIBIARKAN supaya data tidak hilang, rider
+    // tinggal tekan tombol ini lagi setelah sinyal oke (aman diulang,
+    // karena ini kirim nilai PASTI/absolut, bukan +1/-1, jadi tidak akan
+    // dobel walau ditekan berkali-kali).
+    $("statusMsg").textContent = "GAGAL mengirim ke Sheet (" + (err.message || "cek koneksi") + "). Data kamu AMAN tersimpan di HP ini. Tekan tombol ini lagi kalau sinyal sudah oke.";
+    $("statusMsg").className = "status err";
+  }finally{
+    $("submitBtn").disabled = false;
+  }
+});
+
+// ---------- Kelola Menu ----------
+function renderMenuManage(){
+  const card = $("menuManageCard");
+  if(!menuData.length){ card.innerHTML = "<p>Belum ada menu.</p>"; return; }
+  card.innerHTML = menuData.map(m => {
+    const subLabel = m.kategori === "Cookies" ? "Cookies (pcs)" : `Minuman - ${m.subKategori || "Cup"}`;
+    return `
+    <div class="menu-manage-item" data-menu="${m.menu}" data-kategori="${m.kategori}"
+         data-sub="${m.subKategori || ''}" data-harga="${m.harga}">
+      <div class="menu-manage-info">
+        <div class="menu-manage-name">${m.menu}</div>
+        <div class="menu-manage-sub">${subLabel} · ${formatRupiah(m.harga)}</div>
+      </div>
+      <button class="icon-btn edit">Edit</button>
+      <button class="icon-btn del">Hapus</button>
+    </div>`;
+  }).join("");
+
+  card.querySelectorAll(".menu-manage-item").forEach(row => {
+    row.querySelector(".edit").addEventListener("click", () => editMenu(row.dataset));
+    row.querySelector(".del").addEventListener("click", () => deleteMenu(row.dataset.menu));
+  });
+}
+
+function deriveKategori(sub){ return sub === "Cookies" ? "Cookies" : "Minuman"; }
+
+async function editMenu(current){
+  const namaBaru = prompt("Nama menu:", current.menu);
+  if(namaBaru === null) return;
+  const subBaru = prompt(
+    "Sub kategori (ketik salah satu persis): Cup / 500 ml / 1 Liter / Cookies",
+    current.sub || (current.kategori === "Cookies" ? "Cookies" : "Cup")
+  );
+  if(subBaru === null) return;
+  const hargaBaru = prompt("Harga (Rp):", current.harga);
+  if(hargaBaru === null) return;
+
+  $("menuStatusMsg").textContent = "Menyimpan...";
+  $("menuStatusMsg").className = "status";
+  try{
+    await sendToServer({
+      action: "updateMenu",
+      oldMenu: current.menu,
+      menu: namaBaru.trim(),
+      kategori: deriveKategori(subBaru.trim()),
+      subKategori: subBaru.trim() === "Cookies" ? "" : subBaru.trim(),
+      harga: parseFloat(hargaBaru) || 0
+    });
+    $("menuStatusMsg").textContent = "Menu diperbarui ✓";
+    $("menuStatusMsg").className = "status ok";
+    await loadMenu();
+    renderMenuManage();
+  }catch(e){
+    $("menuStatusMsg").textContent = e.message || "Gagal menyimpan — cek koneksi internet";
+    $("menuStatusMsg").className = "status err";
+  }
+}
+
+async function deleteMenu(nama){
+  if(!confirm(`Hapus menu "${nama}"?`)) return;
+  $("menuStatusMsg").textContent = "Menghapus...";
+  $("menuStatusMsg").className = "status";
+  try{
+    await sendToServer({ action: "deleteMenu", menu: nama });
+    $("menuStatusMsg").textContent = "Menu dihapus ✓";
+    $("menuStatusMsg").className = "status ok";
+    await loadMenu();
+    renderMenuManage();
+  }catch(e){
+    $("menuStatusMsg").textContent = e.message || "Gagal menghapus — cek koneksi internet";
+    $("menuStatusMsg").className = "status err";
+  }
+}
+
+function renderReport(snapshot){
+  const rider = snapshot.rider;
+  const tanggalObj = new Date(snapshot.tanggal + "T00:00:00");
+  const tanggalStr = tanggalObj.toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+  $("reportSubtitle").textContent = `${rider} · ${tanggalStr}`;
+
+  $("reportMenuList").innerHTML = snapshot.items.map(item => {
+    const sisa = item.stockAwal - item.terjual;
+    return `
+      <div class="report-item">
+        <div>
+          <div class="name">${item.menu}</div>
+          <div class="qty">Stock Awal ${item.stockAwal} · Terjual ${item.terjual} · Sisa ${sisa} ${item.satuan}</div>
+        </div>
+        <div class="rp">${formatRupiah(item.terjual * item.harga)}</div>
+      </div>`;
+  }).join("");
+
+  $("reportJumlahCup").textContent = snapshot.jumlahCup || 0;
+  $("reportJumlahCookies").textContent = snapshot.jumlahCookies || 0;
+  $("reportRpMinuman").textContent = formatRupiah(snapshot.rpMinuman);
+  $("reportRpCookies").textContent = formatRupiah(snapshot.rpCookies);
+  $("reportGrandTotal").textContent = formatRupiah(snapshot.grandTotal);
+
+  $("reportModal").textContent = formatRupiah(snapshot.modal);
+  $("reportQris").textContent = formatRupiah(snapshot.qris);
+  $("reportKomisiOps").textContent = formatRupiah(snapshot.komisiPlusOps);
+  $("reportSetoran").textContent = formatRupiah(snapshot.setoranCash);
+  const noteEl = $("reportAmbilKomisiNote");
+  if(noteEl){
+    noteEl.textContent = snapshot.ambilKomisi === "Bulanan"
+      ? "Komisi diambil bulanan — tidak dikurangi hari ini, diakumulasi & dibayar terpisah."
+      : "Komisi diambil harian — sudah dikurangi dari Setoran Cash di atas.";
+  }
+
+  showScreen("reportScreen");
+}
+
+$("backToEntryBtn").addEventListener("click", () => {
+  showScreen("entryScreen");
+});
+
+$("addMenuBtn").addEventListener("click", async () => {
+  const nama = $("newMenuName").value.trim();
+  const sub = $("newMenuSub").value;
+  const kategori = deriveKategori(sub);
+  const harga = parseRupiahInput($("newMenuHarga"));
+  if(!nama){
+    $("menuStatusMsg").textContent = "Nama menu wajib diisi";
+    $("menuStatusMsg").className = "status err";
+    return;
+  }
+  $("addMenuBtn").disabled = true;
+  $("menuStatusMsg").textContent = "Menyimpan...";
+  $("menuStatusMsg").className = "status";
+  try{
+    await sendToServer({
+      action: "addMenu", menu: nama, kategori,
+      subKategori: sub === "Cookies" ? "" : sub, harga
+    });
+    $("newMenuName").value = ""; $("newMenuHarga").value = "";
+    $("menuStatusMsg").textContent = "Menu ditambahkan ✓";
+    $("menuStatusMsg").className = "status ok";
+    await loadMenu();
+    renderMenuManage();
+  }catch(e){
+    $("menuStatusMsg").textContent = e.message || "Gagal menyimpan — cek koneksi internet";
+    $("menuStatusMsg").className = "status err";
+  }finally{
+    $("addMenuBtn").disabled = false;
+  }
+});
+
+// ---------- Start ----------
+loadMenu();
+// Start: loadMenu() dipanggil di bawah
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
